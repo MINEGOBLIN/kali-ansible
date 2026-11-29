@@ -1,0 +1,81 @@
+{
+  "policies": {
+    "CaptivePortal": false,
+    "DNSOverHTTPS": {
+      "Enabled": false
+    },
+    "DisableTelemetry": true,
+    "DisplayBookmarksToolbar": true,
+    "ExtensionSettings": {
+      "foxyproxy@eric.h.jung": {
+        "install_url": "https://addons.mozilla.org/firefox/downloads/latest/foxyproxy-standard/latest.xpi",
+        "installation_mode": "force_installed"
+      },
+      "uBlock0@raymondhill.net": {
+        "install_url": "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi",
+        "installation_mode": "force_installed"
+      }
+    },
+    "3rdparty": {
+      "Extensions": {
+        "foxyproxy@eric.h.jung": {
+          "data": [
+            {
+              "active": true,
+              "title": "Burp",
+              "type": "http",
+              "hostname": "127.0.0.1",
+              "port": "8080",
+              "username": "",
+              "password": "",
+              "cc": "",
+              "city": "",
+              "color": "#8ff0a4",
+              "pac": "",
+              "pacString": "",
+              "proxyDNS": true,
+              "include": [],
+              "exclude": [],
+              "tabProxy": []
+            },
+            {
+              "active": true,
+              "title": "SOCKS",
+              "type": "http",
+              "hostname": "127.0.0.1",
+              "port": "8081",
+              "username": "",
+              "password": "",
+              "cc": "",
+              "city": "",
+              "color": "#f9f06b",
+              "pac": "",
+              "pacString": "",
+              "proxyDNS": true,
+              "include": [],
+              "exclude": [],
+              "tabProxy": []
+            }
+          ]
+        }
+      }
+    },
+    "FirefoxHome": {
+      "Highlights": false,
+      "Locked": false,
+      "Pocket": false,
+      "Search": true,
+      "Snippets": false,
+      "TopSites": true
+    },
+    "Homepage": {
+      "Locked": false,
+      "StartPage": "homepage",
+      "URL": "file:///usr/share/kali-defaults/web/homepage.html"
+    },
+    "NetworkPrediction": false,
+    "NoDefaultBookmarks": true,
+    "OverrideFirstRunPage": "",
+    "OverridePostUpdatePage": ""
+  }
+}
