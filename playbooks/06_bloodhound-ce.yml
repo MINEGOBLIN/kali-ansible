@@ -1,0 +1,45 @@
+---
+- name: Clone BloodHound CE and apply custom config
+  hosts: local
+  become: false
+  vars:
+    bloodhound_repo: https://github.com/SpecterOps/BloodHound
+    src_dir: /opt/BloodHound
+    compose_dir: /opt/BloodHound/examples/docker-compose
+    custom_files:
+      - { src: bloodhound-ce-docker-compose.yml, dest: docker-compose.yml }
+      - { src: bloodhound.config.json, dest: bloodhound.config.json }
+  tasks:
+    - name: Install git
+      ansible.builtin.apt:
+        name: git
+        state: present
+      become: true
+
+    - name: Clone BloodHound CE into /opt
+      ansible.builtin.git:
+        repo: "{{ bloodhound_repo }}"
+        dest: "{{ src_dir }}"
+        version: main
+        depth: 1
+        update: false
+
+    - name: Back up original files to .bak
+      ansible.builtin.copy:
+        src: "{{ compose_dir }}/{{ item.dest }}"
+        dest: "{{ compose_dir }}/{{ item.dest }}.bak"
+        remote_src: true
+        force: false
+        mode: preserve
+      loop: "{{ custom_files }}"
+      loop_control:
+        label: "{{ item.dest }}"
+
+    - name: Replace originals with custom files
+      ansible.builtin.copy:
+        src: "{{ item.src }}"
+        dest: "{{ compose_dir }}/{{ item.dest }}"
+        mode: "0644"
+      loop: "{{ custom_files }}"
+      loop_control:
+        label: "{{ item.src }} -> {{ item.dest }}"

@@ -1,0 +1,32 @@
+---
+- name: Install Rust via rustup
+  hosts: local
+  become: false
+  vars:
+    cargo_bin: "{{ ansible_facts['env']['HOME'] }}/.cargo/bin"
+  tasks:
+    - name: Install C toolchain needed by Rust
+      ansible.builtin.apt:
+        name:
+          - curl
+          - gcc
+          - make
+        state: present
+      become: true
+
+    - name: Install Rust (official rustup one-liner)
+      ansible.builtin.shell: |
+        set -o pipefail
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path
+      args:
+        executable: /bin/bash
+        creates: "{{ cargo_bin }}/rustup"
+
+    - name: Verify Rust
+      ansible.builtin.command: "{{ cargo_bin }}/rustc --version"
+      register: rustc_version
+      changed_when: false
+
+    - name: Show Rust version
+      ansible.builtin.debug:
+        msg: "{{ rustc_version.stdout }}"

@@ -1,0 +1,11 @@
+- import_playbook: playbooks/00_shell.yml
+- import_playbook: playbooks/00_sys.yml
+- import_playbook: playbooks/01_tmux.yml
+- import_playbook: playbooks/02_uv.yml
+- import_playbook: playbooks/03_docker.yml
+- import_playbook: playbooks/04_rust.yml
+- import_playbook: playbooks/05_rusthound-ce.yml
+- import_playbook: playbooks/06_bloodhound-ce.yml
+- import_playbook: playbooks/07_python-tools.yml
+- import_playbook: playbooks/08_apt-tools.yml
+- import_playbook: playbooks/09_github-tools.yml

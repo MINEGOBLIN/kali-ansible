@@ -1,0 +1,31 @@
+---
+- name: System changes
+  hosts: local
+  become: true
+  vars:
+    target_user: "{{ ansible_facts['env']['SUDO_USER'] | default(ansible_facts['user_id']) }}"
+  tasks:
+    - name: Ensure /opt exists and is owned by user
+      ansible.builtin.file:
+        path: /opt
+        state: directory
+        owner: "{{ target_user }}"
+        group: "{{ target_user }}"
+        mode: "0755"
+        recurse: true
+
+    - name: Set Kali apt sources
+      ansible.builtin.copy:
+        dest: /etc/apt/sources.list
+        owner: root
+        group: root
+        mode: "0644"
+        backup: true
+        content: |
+          deb http://http.kali.org/kali kali-rolling main contrib non-free non-free-firmware
+      register: kali_sources
+
+    - name: Update apt cache if sources changed
+      ansible.builtin.apt:
+        update_cache: true
+      when: kali_sources.changed

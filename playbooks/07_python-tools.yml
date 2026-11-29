@@ -1,0 +1,58 @@
+---
+- name: Install Python tools into per-tool uv virtual environments
+  hosts: local
+  become: false
+  vars:
+    tools_dir: /opt
+    uv_bin: "{{ ansible_facts['env']['HOME'] }}/.local/bin/uv"
+    python_tools:
+      - name: PKINITtools
+        repo: https://github.com/dirkjanm/PKINITtools
+      - name: pywhisker
+        repo: https://github.com/ShutdownRepo/pywhisker
+      - name: bloodyAD
+        repo: https://github.com/CravateRouge/bloodyAD
+      - name: pxethiefy
+        repo: https://github.com/csandker/pxethiefy
+      # - name: example-tool
+      #   repo: https://github.com/example/example-tool
+      #   version: v1.2.0
+      #   pip_args: "."
+  tasks:
+    - name: Install git
+      ansible.builtin.apt:
+        name: git
+        state: present
+      become: true
+
+    - name: Clone tools into /opt
+      ansible.builtin.git:
+        repo: "{{ item.repo }}"
+        dest: "{{ tools_dir }}/{{ item.name }}"
+        version: "{{ item.version | default('HEAD') }}"
+        depth: 1
+        update: false
+      loop: "{{ python_tools }}"
+      loop_control:
+        label: "{{ item.name }}"
+
+    - name: Create uv virtual environments
+      ansible.builtin.command:
+        cmd: "{{ uv_bin }} venv {{ tools_dir }}/{{ item.name }}/.venv"
+        creates: "{{ tools_dir }}/{{ item.name }}/.venv/bin/python"
+      loop: "{{ python_tools }}"
+      loop_control:
+        label: "{{ item.name }}"
+
+    - name: Install dependencies with uv
+      ansible.builtin.command:
+        cmd: >-
+          {{ uv_bin }} pip install
+          --python {{ tools_dir }}/{{ item.name }}/.venv/bin/python
+          {{ item.pip_args | default('-r requirements.txt') }}
+        chdir: "{{ tools_dir }}/{{ item.name }}"
+      register: uv_install
+      changed_when: "'Installed' in uv_install.stderr"
+      loop: "{{ python_tools }}"
+      loop_control:
+        label: "{{ item.name }}"

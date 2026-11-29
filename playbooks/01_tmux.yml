@@ -1,0 +1,34 @@
+---
+- name: Configure tmux and plugins
+  hosts: local
+  become: false
+  vars:
+    tpm_dir: "{{ ansible_facts['env']['HOME'] }}/.tmux/plugins/tpm"
+  tasks:
+    - name: Ensure tmux and git are installed
+      ansible.builtin.apt:
+        name:
+          - tmux
+          - git
+        state: present
+      become: true
+
+    - name: Clone TPM
+      ansible.builtin.git:
+        repo: https://github.com/tmux-plugins/tpm
+        dest: "{{ tpm_dir }}"
+        version: master
+        update: false
+
+    - name: Deploy tmux.conf
+      ansible.builtin.copy:
+        src: tmux.conf
+        dest: "{{ ansible_facts['env']['HOME'] }}/.tmux.conf"
+        mode: "0644"
+        backup: true
+
+    - name: Install tmux plugins
+      ansible.builtin.command:
+        cmd: "{{ tpm_dir }}/bin/install_plugins"
+      register: tpm_result
+      changed_when: "'download success' in tpm_result.stdout"

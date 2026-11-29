@@ -1,0 +1,74 @@
+---
+- name: Build RustHound-CE (Linux and Windows x64) with make
+  hosts: local
+  become: false
+  vars:
+    rusthound_repo: https://github.com/g0h4n/RustHound-CE
+    src_dir: /opt/RustHound-CE
+    build_path: "{{ cargo_bin }}:{{ ansible_facts['env']['PATH'] }}"
+    cargo_bin: "{{ ansible_facts['env']['HOME'] }}/.cargo/bin"
+    linux_bin: "{{ src_dir }}/target/x86_64-unknown-linux-gnu/release/rusthound-ce"
+    symlink_path: /usr/bin/rusthound
+  tasks:
+    - name: Install build dependencies
+      ansible.builtin.apt:
+        name:
+          - git
+          - make
+          - gcc
+          - clang
+          - libclang-dev
+          - libgssapi-krb5-2
+          - libkrb5-dev
+          - libsasl2-modules-gssapi-mit
+          - gcc-mingw-w64-x86-64
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+      become: true
+
+    - name: Clone RustHound-CE into /opt
+      ansible.builtin.git:
+        repo: "{{ rusthound_repo }}"
+        dest: "{{ src_dir }}"
+        version: main
+        update: false
+
+    - name: Build Linux x64 binary
+      ansible.builtin.command:
+        cmd: make linux_x86_64
+        chdir: "{{ src_dir }}"
+        creates: "{{ linux_bin }}"
+      environment:
+        PATH: "{{ build_path }}"
+
+    - name: Check binaries exist
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      loop:
+        - "{{ linux_bin }}"
+      register: bin_check
+
+    - name: Fail if a binary is missing
+      ansible.builtin.assert:
+        that: item.stat.exists
+        fail_msg: "Missing: {{ item.item }}"
+      loop: "{{ bin_check.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+
+    - name: Symlink binary to /usr/bin/rusthound
+      ansible.builtin.file:
+        src: "{{ linux_bin }}"
+        dest: "{{ symlink_path }}"
+        state: link
+      become: true
+
+    - name: Verify symlink works
+      ansible.builtin.command: "{{ symlink_path }} --version"
+      register: rh_version
+      changed_when: false
+
+    - name: Show version
+      ansible.builtin.debug:
+        msg: "{{ rh_version.stdout }}"

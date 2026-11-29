@@ -1,0 +1,72 @@
+---
+- name: Download GitHub tools into /opt and symlink them
+  hosts: local
+  become: false
+  vars:
+    tools_dir: /opt
+    local_tools:
+      - name: kerbrute
+        url: https://github.com/ropnop/kerbrute/releases/download/v1.0.3/kerbrute_linux_amd64
+        link: kerbrute
+      - name: chisel
+        url: https://github.com/jpillora/chisel/releases/download/v1.11.5/chisel_1.11.5_linux_amd64.gz
+        link: chisel
+        gunzip: true
+        # sha256: <hash>      (optional, verifies the download)
+        # dest_name: <name>   (optional, default = file name in URL)
+  tasks:
+    - name: Create directory for each tool
+      ansible.builtin.file:
+        path: "{{ tools_dir }}/{{ item.name }}"
+        state: directory
+        mode: "0755"
+      loop: "{{ local_tools }}"
+      loop_control:
+        label: "{{ item.name }}"
+
+    - name: Download tools
+      ansible.builtin.get_url:
+        url: "{{ item.url }}"
+        dest: "{{ tools_dir }}/{{ item.name }}/{{ dl_file }}"
+        checksum: "{{ ('sha256:' ~ item.sha256) if item.sha256 is defined else omit }}"
+        mode: "0755"
+      vars:
+        dl_file: "{{ item.dest_name | default(item.url | basename) }}"
+      loop: "{{ local_tools }}"
+      loop_control:
+        label: "{{ item.name }}"
+
+    - name: Decompress .gz downloads
+      ansible.builtin.command:
+        cmd: "gunzip --keep {{ tools_dir }}/{{ item.name }}/{{ dl_file }}"
+        creates: "{{ tools_dir }}/{{ item.name }}/{{ dl_file | regex_replace('\\.gz$', '') }}"
+      vars:
+        dl_file: "{{ item.dest_name | default(item.url | basename) }}"
+      loop: "{{ local_tools }}"
+      loop_control:
+        label: "{{ item.name }}"
+      when: item.gunzip | default(false)
+
+    - name: Make decompressed binaries executable
+      ansible.builtin.file:
+        path: "{{ tools_dir }}/{{ item.name }}/{{ dl_file | regex_replace('\\.gz$', '') }}"
+        mode: "0755"
+      vars:
+        dl_file: "{{ item.dest_name | default(item.url | basename) }}"
+      loop: "{{ local_tools }}"
+      loop_control:
+        label: "{{ item.name }}"
+      when: item.gunzip | default(false)
+
+    - name: Symlink tools into /usr/bin
+      ansible.builtin.file:
+        src: "{{ tools_dir }}/{{ item.name }}/{{ bin_file }}"
+        dest: "/usr/bin/{{ item.link | default(item.name) }}"
+        state: link
+      vars:
+        dl_file: "{{ item.dest_name | default(item.url | basename) }}"
+        bin_file: "{{ dl_file | regex_replace('\\.gz$', '') if item.gunzip | default(false) else dl_file }}"
+      become: true
+      loop: "{{ local_tools }}"
+      loop_control:
+        label: "{{ item.name }} -> /usr/bin/{{ item.link | default(item.name) }}"

@@ -1,0 +1,34 @@
+---
+- name: Configure zsh for user and root
+  hosts: local
+  become: true
+  vars:
+    target_user: "{{ ansible_facts['env']['SUDO_USER'] | default(ansible_facts['user_id']) }}"
+    shell_users:
+      - "{{ target_user }}"
+      - root
+  tasks:
+    - name: Install zsh
+      ansible.builtin.apt:
+        name: zsh
+        state: present
+
+    - name: Set zsh as default shell
+      ansible.builtin.user:
+        name: "{{ item }}"
+        shell: /usr/bin/zsh
+      loop: "{{ shell_users | unique }}"
+
+    - name: Get home directories
+      ansible.builtin.getent:
+        database: passwd
+
+    - name: Deploy .zshrc
+      ansible.builtin.copy:
+        src: zshrc
+        dest: "{{ ansible_facts['getent_passwd'][item].4 }}/.zshrc"
+        owner: "{{ item }}"
+        group: "{{ item }}"
+        mode: "0644"
+        backup: true
+      loop: "{{ shell_users | unique }}"

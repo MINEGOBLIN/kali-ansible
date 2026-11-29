@@ -1,0 +1,24 @@
+---
+- name: Install uv
+  hosts: local
+  become: false
+  tasks:
+    - name: Download uv installer
+      ansible.builtin.get_url:
+        url: https://astral.sh/uv/install.sh
+        dest: /tmp/uv-install.sh
+        mode: "0755"
+
+    - name: Run uv installer
+      ansible.builtin.command:
+        cmd: /tmp/uv-install.sh
+        creates: "{{ ansible_facts['env']['HOME'] }}/.local/bin/uv"
+
+    - name: Verify uv
+      ansible.builtin.command: "{{ ansible_facts['env']['HOME'] }}/.local/bin/uv --version"
+      register: uv_version
+      changed_when: false
+
+    - name: Show uv version
+      ansible.builtin.debug:
+        msg: "{{ uv_version.stdout }}"
