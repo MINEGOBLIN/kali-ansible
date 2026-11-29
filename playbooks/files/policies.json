@@ -16,50 +16,6 @@
         "installation_mode": "force_installed"
       }
     },
-    "3rdparty": {
-      "Extensions": {
-        "foxyproxy@eric.h.jung": {
-          "data": [
-            {
-              "active": true,
-              "title": "Burp",
-              "type": "http",
-              "hostname": "127.0.0.1",
-              "port": "8080",
-              "username": "",
-              "password": "",
-              "cc": "",
-              "city": "",
-              "color": "#8ff0a4",
-              "pac": "",
-              "pacString": "",
-              "proxyDNS": true,
-              "include": [],
-              "exclude": [],
-              "tabProxy": []
-            },
-            {
-              "active": true,
-              "title": "SOCKS",
-              "type": "http",
-              "hostname": "127.0.0.1",
-              "port": "8081",
-              "username": "",
-              "password": "",
-              "cc": "",
-              "city": "",
-              "color": "#f9f06b",
-              "pac": "",
-              "pacString": "",
-              "proxyDNS": true,
-              "include": [],
-              "exclude": [],
-              "tabProxy": []
-            }
-          ]
-        }
-      }
-    },
     "FirefoxHome": {
       "Highlights": false,
       "Locked": false,
