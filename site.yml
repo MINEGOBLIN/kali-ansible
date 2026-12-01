@@ -9,3 +9,4 @@
 - import_playbook: playbooks/07_python-tools.yml
 - import_playbook: playbooks/08_apt-tools.yml
 - import_playbook: playbooks/09_github-tools.yml
+- import_playbook: playbooks/10_foxyproxy.yml
